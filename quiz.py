@@ -39,10 +39,80 @@ def draw():
     marque_message = "Welcome To Quiz Master"
     marque_message += f"Q: {question_index} out of {question_count}"
     # to display marque text
-    screen.draw.text(marque_message, marque_box, color = "white")
+    screen.draw.textbox(marque_message, marque_box, 
+                     color = "white")
+    #textbox for timer
+    screen.draw.textbox(str(time_left), timer_box, color = "white",
+                     shadow = (0,5, 0,5),
+                     scolor = "dim gray")
+    #skipbox text
+    screen.draw.textbox("SKIP", skip_box, color = "white", shadow = (0,5, 0,5),
+                     scolor = "dim gray")
+
+    #display question_box text
+    screen.draw.textbox(question[0].strip(),question_box, color = "white",
+                        shadow = (0,5 0,5), scolor = "dim gray")
+    #answerbox text
+    index = 1
+    for ans_box in answer_boxes:
+        screen.draw.textbox(question[index].strip(), ans_box, color = "white")
+        index += 1
+
+def update():
+    move_marque()
+
+def move_marque():
+    marque_box.x -= 2
+    if marque_box.right < 0:
+        marque_box.left = WIDTH
 
 
+def read_question_file():
+    global question_count, questions
+    q_file = open(question_file_name, "r")
+    for question in q_file:
+        questions.append(question)
+        question_count += 1
+    q_file.close()
 
+def read_next_ques():
+    global question_index
+    question_index += 1
+    return questions.pop(0).split("|")
+
+def on_mouse_down(pos):
+    index = 1
+    for box in answer_boxes:
+        if box.collidepoint(pos):
+            if index == int(question[5]):
+                correct_answer()
+            else:
+                game_over()
+        index += 1
+    if skip_box.collidepoint(pos):
+        skip_question()
+
+def correct_answer():
+    global score, question, time_left, questions
+    score += 1
+    if questions:  #if there are more questions left in the questions list
+        question = read_next_ques()
+        time_left = 5
+    else:
+        game_over()
+
+def game_over():
+    pass
+
+def skip_question():
+    pass
+
+def update_time_left():
+    pass
+
+read_question_file()
+
+question = read_next_ques()
 
 
 
