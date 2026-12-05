@@ -15,7 +15,7 @@ ans_box_4 = Rect(320,400, 245,120)
 answer_boxes = [ans_box_1, ans_box_2, ans_box_3, ans_box_4]
 #game variables
 score = 0
-time_left = 5
+time_left = 10
 marque_message = ""
 is_game_over = False
 
@@ -27,7 +27,7 @@ question_index=0 #current question number
 
 def draw():
     screen.fill("black")
-    screen.draw.filled_rect(marque_box, "blue")
+    screen.draw.filled_rect(marque_box, "black")
     screen.draw.filled_rect(question_box, "red")
     screen.draw.filled_rect(timer_box, "red")
     screen.draw.filled_rect(skip_box, "green")
@@ -43,15 +43,15 @@ def draw():
                      color = "white")
     #textbox for timer
     screen.draw.textbox(str(time_left), timer_box, color = "white",
-                     shadow = (0,5, 0,5),
+                     shadow = (0.5, 0.5),
                      scolor = "dim gray")
     #skipbox text
-    screen.draw.textbox("SKIP", skip_box, color = "white", shadow = (0,5, 0,5),
-                     scolor = "dim gray")
+    screen.draw.textbox("SKIP", skip_box, color = "white", shadow = (0.5, 0.5),
+                     scolor = "dim gray",angle = -90)
 
     #display question_box text
     screen.draw.textbox(question[0].strip(),question_box, color = "white",
-                        shadow = (0,5 0,5), scolor = "dim gray")
+                        shadow = (0.5, 0.5), scolor = "dim gray")
     #answerbox text
     index = 1
     for ans_box in answer_boxes:
@@ -97,26 +97,37 @@ def correct_answer():
     score += 1
     if questions:  #if there are more questions left in the questions list
         question = read_next_ques()
-        time_left = 5
+        time_left = 10
     else:
         game_over()
 
 def game_over():
-    pass
+    global question, time_left, is_game_over
+    message = f"Game Over!, You got {score} questions correct!"
+    question = [message, "-","-","-","-",5]
+    time_left = 0
+    is_game_over = True
 
 def skip_question():
-    pass
+    global question, time_left
+    if questions and not is_game_over:
+        question = read_next_ques()
+        time_left = 10
+    else:
+        game_over()
 
 def update_time_left():
-    pass
+    global time_left
+    if time_left:
+        time_left -= 1
+    else:
+        game_over()
 
 read_question_file()
 
 question = read_next_ques()
 
-
-
-
+clock.schedule_interval (update_time_left, 1)
 
 
 
